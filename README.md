@@ -46,7 +46,7 @@ A modern, interactive portfolio website showcasing my work as a Full-Stack Devel
 ```
 portfolio/
 ├── public/
-│   └── Lalit_Mehra_Resume.pdf
+│   └── Lalit_Mehra_Resume_.pdf
 ├── src/
 │   ├── components/
 │   ├── pages/
@@ -177,4 +177,4 @@ This portfolio is built to showcase my skills as a Full Stack Developer and cont
 
 ---
 
-**Made with ❤️ by Lalit Mehra**
+**Made with by Lalit Mehra**

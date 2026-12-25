@@ -207,7 +207,7 @@ export const AboutSection = () => {
               </motion.a>
 
               <motion.a
-                href="/Lalit_Mehra_Resume.pdf"
+                href="/Lalit_Mehra_Resume_.pdf"
                 download
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
