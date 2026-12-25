@@ -33,9 +33,7 @@ A modern, interactive portfolio website showcasing my work as a Full-Stack Devel
 ### Backend
 - Node.js  
 - Express.js  
-
-### Database
-- MongoDB  
+- Nodemailer (SMTP email delivery)
 
 ### Tools
 - Git & GitHub  
@@ -82,6 +80,21 @@ npm install
 ```bash
 npm run dev
 ```
+
+### 4️⃣ Configure the contact form backend
+
+The contact form sends messages to the Express API, which delivers them through SMTP. Copy `.env.example` to `.env` and set your SMTP credentials and recipient address. With Gmail, use a Google App Password (not your account password); SMTP credentials must only be configured on the backend and must never use a `VITE_` prefix.
+
+Run the API and frontend in separate terminals:
+
+```bash
+npm run dev:api
+npm run dev
+```
+
+The Vite development server proxies `/api` requests to `http://localhost:3001`.
+
+For deployment, run `npm run start:api` on your Node.js backend host and set its SMTP variables plus `CLIENT_ORIGIN` to your deployed frontend origin. Set `VITE_API_URL` to the backend's public origin before building the frontend if the frontend and API are on different hosts. If the API is behind one trusted reverse proxy, set `TRUST_PROXY=1` so rate limiting uses visitor IPs. Keep SMTP credentials only in the backend host's environment configuration.
 
 ---
 

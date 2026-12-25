@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import emailjs from "@emailjs/browser";
 
 /* ─────────────────────────────────────────────
    ANIMATIONS
@@ -204,27 +203,45 @@ export const ContactSection = () => {
   const { toast }                   = useToast();
   const [isSubmitting, setSubmitting] = useState(false);
 
-  const SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-  const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-  const PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     setSubmitting(true);
 
-    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, e.target, PUBLIC_KEY).then(
-      () => {
-        toast({ title: "Message sent!", description: "I'll get back to you soon." });
-        setSubmitting(false);
-        e.target.reset();
-      },
-      (err) => {
-        toast({ title: "Error", description: "Something went wrong. Try again." });
-        setSubmitting(false);
-        console.error(err);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "")
+      .replace(/\/+$/, "")
+      .replace(/\/api$/i, "");
+
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          message: formData.get("message"),
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to send your message. Please try again.");
       }
-    );
+
+      toast({ title: "Message sent!", description: "I'll get back to you soon." });
+      form.reset();
+    } catch (error) {
+      toast({
+        title: "Unable to send message",
+        description: error instanceof Error
+          ? error.message
+          : "Please try again later.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -316,7 +333,6 @@ export const ContactSection = () => {
             <form onSubmit={handleSubmit} className="space-y-5">
               <Field name="name"    label="Your Name"    placeholder="Lalit Mehra"         />
               <Field name="email"   label="Your Email"   placeholder="you@email.com" type="email" />
-              <input type="hidden"  name="title"         value="Portfolio Contact" />
               <Field name="message" label="Your Message" placeholder="Hello, I'd like to talk about..." multiline />
 
               <motion.button
